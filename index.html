@@ -262,7 +262,7 @@ async function clean(node,dir,out,bk){
     if(KEEP.has(tag)){const el=document.createElement(tag);await clean(c,dir,el,bk);out.append(el)}else await clean(c,dir,out,bk);
   }
 }
-function prep(bk){let last='Opening pages';bk.spine.forEach((s,i)=>{const t=bk.toc.find(e=>e.spine===i);if(t){s.label=t.label;s.own=true;last=t.label}else{s.label=last;s.own=false}});
+function prep(bk){let last='Opening pages';bk.spine.forEach((s,i)=>{const t=bk.toc.filter(e=>e.spine===i).pop();if(t){s.label=t.label;s.own=true;last=t.label}else{s.label=last;s.own=false}});
   const mx=Math.max(...bk.spine.map(s=>s.chars)),th=Math.min(1200,mx*.4);const sub=bk.spine.map((s,i)=>s.chars>=th?i:-1).filter(i=>i>=0);bk.sub=sub.length?sub:[0];bk.firstText=bk.sub[0];bk.lastText=bk.sub[bk.sub.length-1]}
 
 /* ---------- audiobook files: duration + M4B chapters, read from headers ---------- */

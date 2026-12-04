@@ -1,5 +1,5 @@
 // Ribbon Reader offline cache. Bump VERSION when any file changes.
-const VERSION = 'ribbon-v1';
+const VERSION = 'ribbon-v2';
 const FILES = ['./', 'index.html', 'jszip.min.js', 'fonts.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/literata-latin-400-normal.woff2', 'fonts/literata-latin-400-italic.woff2', 'fonts/literata-latin-600-normal.woff2', 'fonts/literata-latin-600-italic.woff2',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-500-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-700-normal.woff2'];
