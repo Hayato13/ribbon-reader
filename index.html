@@ -271,13 +271,30 @@ async function mp4(b){
   let off=0,moov=null;
   while(off+8<=b.size){const v=new DataView(await b.slice(off,off+16).arrayBuffer());let sz=v.getUint32(0),hd=8;const ty=s4(v,4);if(sz===1){sz=Number(v.getBigUint64(8));hd=16}else if(sz===0)sz=b.size-off;if(sz<8)break;if(ty==='moov'){moov=new DataView(await b.slice(off+hd,off+sz).arrayBuffer());break}off+=sz}
   if(!moov)return{dur:0,chap:null};
-  let dur=0,chap=null;const td=new TextDecoder();
-  const walk=(o,end)=>{while(o+8<=end){let sz=moov.getUint32(o),hd=8;const ty=s4(moov,o+4);if(sz===1){sz=Number(moov.getBigUint64(o+8));hd=16}if(sz<8||o+sz>end)sz=end-o;const p=o+hd;
-    if(ty==='mvhd'){if(moov.getUint8(p)===1)dur=Number(moov.getBigUint64(p+24))/moov.getUint32(p+20);else dur=moov.getUint32(p+16)/moov.getUint32(p+12)}
-    else if(ty==='udta')walk(p,o+sz);
-    else if(ty==='chpl'){let q=p;const ver=moov.getUint8(q);q+=4;if(ver)q+=4;const n=moov.getUint8(q);q++;const out=[];for(let i=0;i<n&&q+9<=o+sz;i++){const st=Number(moov.getBigUint64(q))/1e7;q+=8;const L=moov.getUint8(q);q++;out.push({start:st,title:td.decode(new Uint8Array(moov.buffer,moov.byteOffset+q,L))});q+=L}if(out.length>1)chap=out}
-    o+=sz}};
-  walk(0,moov.byteLength);return{dur,chap};
+  const M=moov,td=new TextDecoder();let dur=0,chap=null;
+  const each=(o,end,cb)=>{while(o+8<=end){let sz=M.getUint32(o),hd=8;const ty=s4(M,o+4);if(sz===1){sz=Number(M.getBigUint64(o+8));hd=16}if(sz<8||o+sz>end)sz=end-o;cb(ty,o+hd,o+sz);o+=sz}};
+  const find=(o,end,path)=>{let r=null;each(o,end,(ty,p,e)=>{if(!r&&ty===path[0])r=path.length===1?[p,e]:find(p,e,path.slice(1))});return r};
+  const traks=[];
+  each(0,M.byteLength,(ty,p,e)=>{
+    if(ty==='mvhd'){if(M.getUint8(p)===1)dur=Number(M.getBigUint64(p+24))/M.getUint32(p+20);else dur=M.getUint32(p+16)/M.getUint32(p+12)}
+    else if(ty==='trak')traks.push([p,e]);
+    else if(ty==='udta'){const c=find(p,e,['chpl']);if(c){let q=c[0];const ver=M.getUint8(q);q+=4;if(ver)q+=4;const n=M.getUint8(q);q++;const out=[];for(let i=0;i<n&&q+9<=c[1];i++){const st=Number(M.getBigUint64(q))/1e7;q+=8;const L=M.getUint8(q);q++;out.push({start:st,title:td.decode(new Uint8Array(M.buffer,M.byteOffset+q,L))});q+=L}if(out.length>1)chap=out}}});
+  // QuickTime chapter track: holds every chapter (the chpl list above stops at 255)
+  for(const[tp,te]of traks){try{
+    const hd=find(tp,te,['mdia','hdlr']);if(!hd)continue;const ht=s4(M,hd[0]+8);if(ht!=='text'&&ht!=='sbtl')continue;
+    const md=find(tp,te,['mdia','mdhd']),stbl=find(tp,te,['mdia','minf','stbl']);if(!md||!stbl)continue;
+    const ts=M.getUint32(md[0]+(M.getUint8(md[0])===1?20:12));const g=n=>find(stbl[0],stbl[1],[n]);
+    const stts=g('stts'),stsz=g('stsz'),stsc=g('stsc'),c32=g('stco'),c64=g('co64');if(!stts||!stsz||!stsc||!(c32||c64))continue;
+    const starts=[];let t=0,q=stts[0]+4;const ne=M.getUint32(q);q+=4;for(let i=0;i<ne;i++){const c=M.getUint32(q),d=M.getUint32(q+4);q+=8;for(let j=0;j<c;j++){starts.push(t/ts);t+=d}}
+    q=stsz[0]+4;const fixed=M.getUint32(q),cnt=M.getUint32(q+4);q+=8;const sizes=[];for(let i=0;i<cnt;i++)sizes.push(fixed||M.getUint32(q+4*i));
+    const co=[],cb=c32||c64;q=cb[0]+4;const nc=M.getUint32(q);q+=4;for(let i=0;i<nc;i++)co.push(c64?Number(M.getBigUint64(q+8*i)):M.getUint32(q+4*i));
+    q=stsc[0]+4;const ns=M.getUint32(q);q+=4;const sc=[];for(let i=0;i<ns;i++)sc.push([M.getUint32(q+12*i),M.getUint32(q+12*i+4)]);
+    const offs=[];for(let c=0;c<nc&&offs.length<cnt;c++){let k=0;for(let i=0;i<sc.length;i++)if(sc[i][0]<=c+1)k=i;let o=co[c];for(let j=0;j<sc[k][1]&&offs.length<cnt;j++){offs.push(o);o+=sizes[offs.length-1]}}
+    if(offs.length<2)continue;let lo=Infinity,hi=0;offs.forEach((o,i)=>{lo=Math.min(lo,o);hi=Math.max(hi,o+sizes[i])});if(hi-lo>16e6)continue;
+    const buf=new Uint8Array(await b.slice(lo,hi).arrayBuffer());
+    const out=offs.map((o,i)=>{const p=o-lo,L=Math.max(0,Math.min((buf[p]<<8|buf[p+1]),sizes[i]-2));return{start:starts[i]||0,title:td.decode(buf.subarray(p+2,p+2+L))}});
+    if(out.length>(chap?chap.length:0))chap=out;break}catch(e){}}
+  return{dur,chap};
 }
 async function mp3(b){
   let u=new Uint8Array(await b.slice(0,10).arrayBuffer()),o=0;
