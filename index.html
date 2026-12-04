@@ -299,8 +299,7 @@ async function probe(b){let dur=0,chap=null;try{const v=new DataView(await b.sli
 function mimeOf(f){const e=(f.name.split('.').pop()||'').toLowerCase();return{mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',opus:'audio/ogg',flac:'audio/flac'}[e]||f.type||'audio/mpeg'}
 const nat=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true});
 async function readAudio(files,say){files=[...files].sort(nat);const out=[];for(let i=0;i<files.length;i++){say(`Measuring audio ${i+1} of ${files.length}…`);const f=files[i],blob=f.slice(0,f.size,mimeOf(f)),inf=await probe(blob);out.push({name:f.name,blob,dur:inf.dur,chap:inf.chap})}return out}
-function makeSegs(rec){const a=rec.audio||[];if(a.length===1&&a[0].chap){const c=a[0].chap;return c.map((x,i)=>({f:0,start:x.start,end:i+1<c.length?c[i+1].start:a[0].dur,title:x.title||'Chapter '+(i+1)}))}
-  return a.map((x,i)=>({f:i,start:0,end:x.dur,title:x.name.replace(/\.[^.]+$/,'')}))}
+function makeSegs(rec){const a=rec.audio||[],out=[];a.forEach((x,i)=>{if(x.chap&&x.chap.length>1)x.chap.forEach((c,j)=>out.push({f:i,start:c.start,end:j+1<x.chap.length?x.chap[j+1].start:x.dur,title:c.title||'Chapter '+(j+1)}));else out.push({f:i,start:0,end:x.dur,title:x.name.replace(/\.[^.]+$/,'')})});return out}
 function autoMap(bk,segs){
   const norm=s=>' '+String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
   const skip=/ (credits?|copyright|outro|disclaimer) /;
