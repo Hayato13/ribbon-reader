@@ -72,7 +72,7 @@ svg.ic{width:24px;height:24px;display:block;margin:auto}
 .ttl b{font:600 15px/1.3 Literata,serif}
 .ttl span{font-size:13px;color:var(--mute)}
 #bmBtn.on svg path{fill:var(--ribbon);stroke:var(--ribbon)}
-.stage{flex:1;min-height:0;position:relative;background:var(--paper);padding:28px max(var(--mx),env(safe-area-inset-right,0px)) 58px max(var(--mx),env(safe-area-inset-left,0px));touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.stage{flex:1;min-height:0;position:relative;background:var(--paper);padding:28px max(var(--mx),env(safe-area-inset-right,0px)) 58px max(var(--mx),env(safe-area-inset-left,0px));touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #box{height:100%;max-width:660px;margin:0 auto;overflow:hidden;position:relative}
 #flow{height:100%;column-fill:auto;font-size:var(--fs);line-height:var(--lh);font-family:var(--font);transition:transform .28s ease;overflow-wrap:break-word}
 #flow.nt{transition:none}
@@ -89,7 +89,13 @@ svg.ic{width:24px;height:24px;display:block;margin:auto}
 #flow pre{white-space:pre-wrap}
 #flow .s.cur{background:color-mix(in srgb,var(--ribbon) 24%,transparent);border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #flow .s.hit{background:color-mix(in srgb,#ffd400 55%,transparent);border-radius:3px}
-#pill{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);background:var(--ribbon);color:#fff;border-radius:24px;min-height:40px;padding:0 16px;font-weight:600;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
+#pillw{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:calc(100% - 24px)}
+#pillx{min-width:36px;min-height:36px;width:36px;height:36px;border-radius:50%;padding:0;font-size:14px;background:color-mix(in srgb,var(--ink) 12%,var(--paper));color:var(--ink)}
+#pg{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--mute);display:none;font-variant-numeric:tabular-nums;pointer-events:none}
+#rd.focus .player,#rd.focus #pillw{display:none!important}
+#rd.focus #pg{display:block}
+#rd.focus .stage{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#pill{min-width:0;overflow:hidden;text-overflow:ellipsis;background:var(--ribbon);color:#fff;border-radius:24px;min-height:40px;padding:0 16px;font-weight:600;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
 #pill small{font-weight:500;font-size:13px;opacity:.95}
 #pill small:not(:empty)::before{content:'· '}
 .player{background:var(--cloth);color:#fff;padding:10px max(5vw,16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
@@ -160,7 +166,7 @@ select,input[type=search]{font:16px Figtree,system-ui,sans-serif;min-height:44px
   <div class="shelf">
     <h2>Your books</h2>
     <div class="grid" id="grid"></div>
-    <p class="note">Works with DRM-free EPUB files, plus optional MP3, M4A or M4B audiobooks. Books and places are saved on this device and work without internet. <span style="opacity:.7">App version 8</span></p>
+    <p class="note">Works with DRM-free EPUB files, plus optional MP3, M4A or M4B audiobooks. Books and places are saved on this device and work without internet. <span style="opacity:.7">App version 9</span></p>
   </div>
 </section>
 
@@ -175,7 +181,8 @@ select,input[type=search]{font:16px Figtree,system-ui,sans-serif;min-height:44px
   </header>
   <main class="stage" id="stage">
     <div id="box"><div id="flow"></div></div>
-    <button id="pill" hidden><span id="pillt"></span> <small id="pilln"></small></button>
+    <div id="pillw" hidden><button id="pill"><span id="pillt"></span> <small id="pilln"></small></button><button id="pillx" aria-label="Hide this reminder">✕</button></div>
+    <div id="pg" aria-hidden="true"></div>
   </main>
   <footer class="player"><div class="pin">
     <div id="strip" role="slider" aria-label="Position in book" tabindex="0"><div id="chs"></div><div id="mkA" hidden></div><div id="mkR"></div><div id="scrub" hidden></div></div>
@@ -333,7 +340,7 @@ const DEMO=[['Title page','<h1>The Lantern Ferry</h1><p>A sample story in three 
 ['Chapter 1: The Crossing',`<h2>Chapter 1: The Crossing</h2><p>Every night at nine, Ada Lind lit the brass lantern on the bow of the ferry and pushed off from the north shore. The lake was a mile and a half wide at the narrows, and she had crossed it so many times that she could do it with her eyes closed. She never did. Her father had told her the lake was patient, and patient things were the ones you had to watch.</p><p>The ferry carried whoever came down to the dock: farmers with crates of eggs, a doctor with a leather bag, once a girl with a goat that refused to stand still. Ada charged two coins a head and nothing for animals, because animals, she said, had not asked to cross.</p><p>Tonight there was only one passenger. He was a tall man in a grey coat, and he held a small wooden box on his knees as if it might fly away. He paid with a silver coin, which was too much, and when Ada tried to give him change he shook his head.</p><p>Halfway across, the wind dropped and the water went flat as a plate. The man leaned forward. "Can you keep a secret?" he asked. Ada kept her hands on the tiller and her eyes on the far lights. "Depends on the secret," she said.</p>`],
 ['Chapter 2: The Box',`<h2>Chapter 2: The Box</h2><p>He did not open the box right away. First he looked back at the north shore, where the dock lamps had shrunk to two yellow dots, and then at the south shore, which was still a dark line under the stars. Only when he seemed sure that nobody could see them did he lift the lid.</p><p>Inside, on a bed of folded cloth, lay a clock no bigger than an apple. Its face was mother-of-pearl, and it had three hands instead of two. The third hand was thin and blue, and it was moving backward.</p><p>"It was my grandmother's," the man said. "She told me it does not count time. It counts crossings. Every time someone takes this ferry, the blue hand moves one step. When it reaches the top, the lake will freeze in a single night, in the middle of summer, and stay frozen for a year."</p><p>Ada laughed, but quietly, because the man was not laughing. She watched the blue hand. As the ferry drifted past the old marker buoy, it ticked once, softly, like a fingernail on glass.</p>`],
 ['Chapter 3: The Far Shore',`<h2>Chapter 3: The Far Shore</h2><p>They reached the south dock a little after ten. The man stepped onto the boards and turned to hand her the box. "I can't keep it," he said. "I don't cross anymore. You do." Before she could argue, he had pressed it into her hands and walked up the hill toward the village, his grey coat fading into the dark.</p><p>Ada sat in the ferry for a long time with the box on her knees. She counted on her fingers. Two crossings a night, more on market days, perhaps six hundred in a year. She opened the lid. The blue hand was a hair's width from the top.</p><p>On the way back she rowed instead of using the little engine, slowly, so the crossing would last. The lake was quiet. The lantern swung on the bow and made a small gold room around her on the water.</p><p>When she tied up at the north dock, she did not look at the clock. She hung the lantern on its hook, put the box on the shelf above her bunk, and went to sleep. In the morning the lake was still water, blue and ordinary, and there were farmers waiting on the dock with their eggs.</p>`],
-['About this sample','<h2>About this sample</h2><p>This book is built in so you can try the reader. Press play and your phone reads it aloud, turning pages as it goes. Tap a sentence to start from there. Pause anytime and your place is saved. Add your own EPUB, and its audiobook if you have one, from the library.</p>']];
+['About this sample','<h2>About this sample</h2><p>This book is built in so you can try the reader. Press play and your phone reads it aloud, turning pages as it goes. Press and hold a sentence to start from there. Tap the middle of the page to hide or show the controls. Pause anytime and your place is saved. Add your own EPUB, and its audiobook if you have one, from the library.</p>']];
 function demoBook(){const spine=DEMO.map(([l,html],i)=>{const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html').body;return{href:'d'+i,dir:'',doc:d,chars:d.textContent.replace(/\s+/g,' ').trim().length}});return{title:'The Lantern Ferry',author:'Sample book',lang:'en',spine,toc:DEMO.map((p,i)=>({label:p[0],spine:i,depth:0})),img:async()=>null}}
 
 /* ---------- library ---------- */
@@ -390,7 +397,7 @@ async function openBook(rec){
     const p=LS.get('pos:'+rec.id,null),ok=x=>x&&x.spine<bk.spine.length&&x.k!=null;
     st.vp=ok(p?.vp)?p.vp:{spine:bk.firstText,k:0,frac:0};st.rp=ok(p?.rp)?p.rp:{...st.vp,pf:0};st.src=p?.src||'voice';
     st.ap=p?.ap&&p.ap.f<rec.audio.length?p.ap:{f:0,t:0};st.apOk=!!(p?.apOk&&p.ap);
-    LS.set('last',rec.id);$('#bt').textContent=rec.title;loadVoices();applyPrefs(false);
+    LS.set('last',rec.id);$('#bt').textContent=rec.title;setFocus(!!LS.get('focus',false));st.pillOff=false;loadVoices();applyPrefs(false);
     show('rd');buildStrip();
     if(st.src==='read')await showSpine(st.rp.spine,{pf:st.rp.pf||0});else await showSpine(st.vp.spine,{k:st.vp.k});
     ui();$('#toast').hidden=true;
@@ -468,7 +475,7 @@ function pickSentence(k){const s=spot(k);if(playing())return startAt(s);st.vp=st
 function cur(){return st.src==='read'?st.rp:st.vp}
 function meta(){if(!B||B.spine<0)return;const sp=B.bk.spine[B.spine];$('#chap').textContent=sp.label;const c=cur(),g=gOf(c);
   const cps=mode()==='audio'&&B.cps?B.cps*rate:170*5.7/60*rate,chLeft=sp.chars*(1-(c.spine===B.spine?c.frac:B.page/B.pages));
-  $('#where').textContent=`Page ${B.page+1} of ${B.pages} · ${mins(chLeft/cps/60)} left in chapter`;
+  $('#where').textContent=`Page ${B.page+1} of ${B.pages} · ${mins(chLeft/cps/60)} left in chapter`;$('#pg').textContent=`Page ${B.page+1} of ${B.pages}`;
   const bookLeft=mode()==='audio'&&B.totalDur?(B.totalDur-(B.fileOff[st.ap.f]+st.ap.t))/rate:(B.total-g)/cps;
   $('#left').textContent=`${Math.round(g/B.total*100)}% · ${mins(bookLeft/60)} left`;bmUi()}
 function buildStrip(){const c=$('#chs');c.replaceChildren();B.chEls=[];B.bk.spine.forEach((s,i)=>{if(!s.chars)return;const e=h('i');e.style.flexGrow=s.chars;c.append(e);B.chEls[i]=e})}
@@ -476,13 +483,15 @@ function drawStrip(){if(!B||B.spine<0||$('#strip').classList.contains('drag'))re
   B.chEls.forEach((e,i)=>{if(!e)return;const mid=B.cum[i]+B.bk.spine[i].chars/2;e.className=(i===B.spine?'on':'')+(useA&&(mid<a0||mid>a1)?' na':'')});
   const view=B.cum[B.spine]+(B.page/B.pages)*B.bk.spine[B.spine].chars;$('#mkR').style.left=(view/B.total*100)+'%';
   const away=!onPage();$('#mkA').hidden=!away;if(away)$('#mkA').style.left=(gOf(st.vp)/B.total*100)+'%'}
-function pill(){const el=$('#pill');if(!B||B.spine<0||playing()){el.hidden=true;return}el.hidden=onPage();$('#pillt').textContent='Back to where you stopped';$('#pilln').textContent='or play from here'}
+function pill(){const el=$('#pillw');if(!B||B.spine<0||playing()||st.pillOff){el.hidden=true;return}el.hidden=onPage();$('#pillt').textContent='Back to where you stopped';$('#pilln').textContent='or play from here'}
+$('#pillx').addEventListener('click',()=>{st.pillOff=true;pill()});
+function setFocus(on,hint){$('#rd').classList.toggle('focus',on);LS.set('focus',on);if(on&&hint&&!LS.get('focusHint',false)){LS.set('focusHint',true);toast('Tap the middle of the page to bring the controls back',3000)}}
 $('#pill').addEventListener('click',async()=>{st.src='voice';await showSpine(st.vp.spine,{k:st.vp.k});save()});
 function save(){if(!B)return;lastSave=Date.now();LS.set('pos:'+B.rec.id,{vp:st.vp,rp:st.rp,ap:st.ap,apOk:st.apOk,src:st.src,pct:gOf(cur())/B.total,at:Date.now()})}
 
 /* ---------- playback: shared ---------- */
 function startAt(s){if(mode()==='audio'){st.vp=s;st.apOk=false;playAudio()}else{speakFrom(s.k)}}
-function play(){if(!B)return;const s=onPage()?st.vp:spot(firstOnPage(B.page));if(mode()==='audio'){if(!onPage())st.apOk=false;st.vp=s;playAudio()}else{if(!TTS){toast('This browser has no built-in voice.');return}speaking=true;wake(true);speakFrom(s.k);ui()}}
+function play(){if(!B)return;st.pillOff=false;const s=onPage()?st.vp:spot(firstOnPage(B.page));if(mode()==='audio'){if(!onPage())st.apOk=false;st.vp=s;playAudio()}else{if(!TTS){toast('This browser has no built-in voice.');return}speaking=true;wake(true);speakFrom(s.k);ui()}}
 function stopAll(quiet){if(speaking){speaking=false;hush();wake(false)}if(!au.paused)au.pause();if(!quiet)save();ui()}
 function back(){mode()==='audio'?skip(-15):stepS(-1)}
 function fwd(){mode()==='audio'?skip(30):stepS(1)}
@@ -628,16 +637,20 @@ $('#sleep').addEventListener('click',()=>{const M=[0,15,30,60,'ch'];sleepM=M[(M.
 const strip=$('#strip'),scrub=$('#scrub');let dragging=false;
 const stripPos=e=>{const r=$('#chs').getBoundingClientRect();return Math.max(0,Math.min(.9999,(e.clientX-r.left)/r.width))};
 function scrubShow(f){const p=rpOf(f*B.total);$('#mkR').style.left=(f*100)+'%';scrub.hidden=false;scrub.style.left=Math.max(14,Math.min(86,f*100))+'%';scrub.textContent=`${B.bk.spine[p.spine].label} · ${Math.round(f*100)}%`}
-strip.addEventListener('pointerdown',e=>{if(!B)return;dragging=true;$('#pill').hidden=true;strip.classList.add('drag');try{strip.setPointerCapture(e.pointerId)}catch(x){}scrubShow(stripPos(e))});
+strip.addEventListener('pointerdown',e=>{if(!B)return;dragging=true;$('#pillw').hidden=true;strip.classList.add('drag');try{strip.setPointerCapture(e.pointerId)}catch(x){}scrubShow(stripPos(e))});
 strip.addEventListener('pointermove',e=>{if(dragging)scrubShow(stripPos(e))});
 const endDrag=e=>{if(!dragging)return;dragging=false;strip.classList.remove('drag');scrub.hidden=true;const p=rpOf(stripPos(e)*B.total);jumpTo(p.spine,{frac:p.frac})};
 strip.addEventListener('pointerup',endDrag);
 strip.addEventListener('pointercancel',()=>{dragging=false;strip.classList.remove('drag');scrub.hidden=true;drawStrip()});
 strip.addEventListener('keydown',e=>{if(!B)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();let i=B.spine+(e.key==='ArrowRight'?1:-1);while(i>=0&&i<B.bk.spine.length&&!B.bk.spine[i].chars)i+=e.key==='ArrowRight'?1:-1;if(i>=0&&i<B.bk.spine.length)jumpTo(i,{k:0})}});
 const stage=$('#stage');let sx=0,sy=0;
-stage.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
-stage.addEventListener('pointerup',e=>{if(!B||e.target.closest('#pill'))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){turn(dx<0?1:-1);return}if(Math.abs(dx)>10||Math.abs(dy)>10)return;
-  const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3)turn(-1);else if(x>.7)turn(1);else{const s=e.target.closest('.s');if(s)pickSentence(+s.dataset.s)}});
+let lpT=null,lpDone=false;
+stage.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;lpDone=false;clearTimeout(lpT);if(e.target.closest('#pillw'))return;const t=e.target;lpT=setTimeout(()=>{const s=t.closest&&t.closest('.s');if(s&&B){lpDone=true;pickSentence(+s.dataset.s);(B.spans[+s.dataset.s]||[]).forEach(x=>x.classList.add('hit'));setTimeout(()=>flow.querySelectorAll('.s.hit').forEach(x=>x.classList.remove('hit')),700);try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},450)});
+stage.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
+stage.addEventListener('pointercancel',()=>clearTimeout(lpT));
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('pointerup',e=>{clearTimeout(lpT);if(!B||e.target.closest('#pillw')||lpDone)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){turn(dx<0?1:-1);return}if(Math.abs(dx)>10||Math.abs(dy)>10)return;
+  const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.3)turn(-1);else if(x>.7)turn(1);else setFocus(!$('#rd').classList.contains('focus'),true)});
 document.addEventListener('keydown',e=>{if(!B||$('#rd').hidden||!$('#scrim').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')turn(1);else if(e.key==='ArrowLeft')turn(-1);else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();playing()?stopAll():play()}});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();return}
