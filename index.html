@@ -35,9 +35,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 svg.ic{width:24px;height:24px;display:block;margin:auto}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
 #lib{overflow-y:auto;display:block}
-.hero{background:var(--cloth);color:#fff;position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 40px) max(5vw,16px,env(safe-area-inset-right,0px)) 36px max(5vw,16px,env(safe-area-inset-left,0px))}
-.hero .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
-.hero h1{font:600 clamp(36px,6vw,52px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.hero{background:var(--cloth);color:#fff;position:relative;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px,env(safe-area-inset-right,0px)) 22px max(5vw,16px,env(safe-area-inset-left,0px))}
+.hero .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.hero h1{font:600 clamp(30px,5vw,44px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0;padding-right:40px}
 .hero p{margin:0;max-width:34em;font-size:17px;opacity:.92}
 .hero .rib{position:absolute;top:0;right:max(8vw,40px);width:22px;height:120px;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
 .btn{background:var(--cloth);color:#fff;font-weight:600;padding:0 18px}
@@ -144,7 +144,7 @@ select,input[type=search]{font:16px Figtree,system-ui,sans-serif;min-height:44px
 .bmrow .tocb{flex:1}
 .bmrow .tocb span{display:block;color:var(--mute);font-size:14px;font-weight:400}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:min(92vw,480px);font-size:15px}
-@media(max-width:520px){.mrow{grid-template-columns:1fr}.hero{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}.hero .rib{height:80px;width:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{padding-top:22px}}
+@media(max-width:520px){.mrow{grid-template-columns:1fr}.hero{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}.hero .rib{height:80px;width:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{padding-top:22px}}
 @media(prefers-reduced-motion:reduce){#flow,#mkR,#mkA{transition:none}}
 @media(max-width:430px){#pill small{display:none}}
 </style>
@@ -153,7 +153,7 @@ select,input[type=search]{font:16px Figtree,system-ui,sans-serif;min-height:44px
 <section id="lib" class="view">
   <header class="hero"><div class="rib"></div>
     <div class="in">
-      <div><h1>Ribbon Reader</h1><p>Read your EPUBs, have your phone read them to you, or play the matching audiobook. Your place is saved every way.</p></div>
+      <h1>Ribbon Reader</h1>
       <button class="btn" id="addBtn">Add a book</button>
     </div>
   </header>
