@@ -576,6 +576,7 @@ async function goHit(i,pos,ql){await showSpine(i,{frac:pos});let best=-1,bd=9;B.
 function settingsSheet(){
   const segBtns=(opts,cur,set)=>h('div',{cls:'seg'},...opts.map(([v,l])=>h('button',{cls:cur===v?'on':'',txt:l,on:{click:()=>{set(v);settingsSheet()}}})));
   const kids=[h('h2',{txt:'Reading settings'})];
+  if(!B.rec.demo)kids.push(h('div',{cls:'fld'},h('div',{cls:'lr'},h('span',{txt:'Audiobook'}),h('button',{cls:'btn ghost',txt:B.rec.audio.length?'Files and sync':'Add audiobook',on:{click:mapSheet}})),h('p',{cls:'mu',txt:B.rec.audio.length?`${B.rec.audio.length} file${B.rec.audio.length>1?'s':''}, ${fmt(B.totalDur)} long.`:'Add an MP3 or M4B audiobook of this book to listen with a real narrator, synced to your page.'})));
   if(B.rec.audio.length)kids.push(h('div',{cls:'fld'},h('div',{cls:'lr'},h('span',{txt:'Read aloud with'})),segBtns([['audio','Audiobook'],['tts','Phone voice']],mode(),v=>{stopAll();B.rec.useAudio=v==='audio';persist();ui();meta();drawStrip()})));
   if(mode()==='tts'){const sel=h('select',{id:'v-sel','aria-label':'Voice'}),list=bookVoices();if(!list.length)sel.append(h('option',{value:'',txt:'No voices found yet'}));
     list.forEach(v=>{const o=h('option',{value:v.voiceURI,txt:`${v.name} (${v.lang})`});if(voice&&v.voiceURI===voice.voiceURI)o.selected=true;sel.append(o)});
@@ -594,7 +595,6 @@ function settingsSheet(){
   kids.push(h('div',{cls:'fld'},h('div',{cls:'lr'},h('span',{txt:'Margins'})),segBtns([['narrow','Narrow'],['normal','Normal'],['wide','Wide']],P.mx,v=>{P.mx=v;applyPrefs()})));
   const jc=h('input',{type:'checkbox',id:'just'});jc.checked=!!P.just;jc.addEventListener('change',()=>{P.just=jc.checked;applyPrefs()});
   kids.push(h('div',{cls:'fld'},h('label',{cls:'chk','for':'just'},jc,'Justify text')));
-  if(!B.rec.demo)kids.push(h('div',{cls:'fld'},h('div',{cls:'lr'},h('span',{txt:'Audiobook'}),h('button',{cls:'btn ghost',txt:B.rec.audio.length?'Files and sync':'Add audiobook',on:{click:mapSheet}})),h('p',{cls:'mu',txt:B.rec.audio.length?`${B.rec.audio.length} file${B.rec.audio.length>1?'s':''}, ${fmt(B.totalDur)} long.`:'Add an MP3 or M4B audiobook of this book to listen with a real narrator, synced to your page.'})));
   kids.push(h('div',{cls:'acts'},h('button',{cls:'btn',txt:'Done',on:{click:closeSheet}})));
   sheet(...kids)}
 function mapSheet(){const{rec,bk}=B,S=rec.segs;
